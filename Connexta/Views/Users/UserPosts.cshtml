@@ -1,0 +1,37 @@
+﻿@model List<Connexta.Data.Models.Post>
+
+@{
+    ViewData["Title"] = "User posts";
+    var user = Model?.FirstOrDefault()?.User;
+}
+
+<div class="xl:ml-[18rem] 2xl:ml-[20rem] mt-6">
+
+    <div class="max-w-[680px] mx-auto px-3 space-y-6">
+
+        @if (user != null)
+        {
+            <div class="flex items-center gap-3">
+                <img src="@(user.ProfilePictureUrl ?? "/images/avatar.png")"
+                     class="w-10 h-10 rounded-full object-cover" />
+                <div>
+                    <div class="font-semibold text-black">@user.FullName</div>
+                    <div class="text-xs text-gray-500">All posts from this user</div>
+                </div>
+            </div>
+        }
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="text-gray-500 text-center">Нема објави за овој корисник.</div>
+        }
+        else
+        {
+            @foreach (var p in Model)
+            {
+                @await Html.PartialAsync("Home/_Post", p)
+            }
+        }
+    </div>
+
+</div>

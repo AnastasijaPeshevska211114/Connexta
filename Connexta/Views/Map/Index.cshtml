@@ -1,0 +1,59 @@
+﻿@{
+    ViewData["Title"] = "Map";
+}
+
+<main id="site__main"
+      class="2xl:ml-[--w-side] xl:ml-[--w-side-sm] mt-[--m-top] p-2.5">
+
+    
+    <div class="relative w-full">
+        <div id="map"
+             class="rounded-lg shadow-md"
+             style="height: calc(100vh - var(--m-top) - 24px);"></div>
+    </div>
+</main>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+    .leaflet-container {
+        z-index: 0 !important;
+    }
+    .profile-icon img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #fff;
+        box-shadow: 0 0 4px rgba(0,0,0,.45);
+        display: block;
+    }
+
+    .leaflet-marker-icon.profile-icon {
+        background: transparent;
+        border: none;
+    }
+</style>
+
+<script>
+    const map = L.map('map', { zoomControl: true }).setView([42.135, 21.714], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+      fetch('/api/MapPosts?ts=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.json())
+    .then(items => {
+      items.forEach(item => {
+        if (!item.lat || !item.lng) return;
+        const html = `<div class="profile-icon"><img src="${item.profileImageUrl}" alt="${item.userName}" /></div>`;
+        const icon = L.divIcon({ html, className:'profile-icon', iconSize:[40,40], iconAnchor:[20,20] });
+        const m = L.marker([item.lat, item.lng], {icon}).addTo(map);
+        m.bindTooltip(item.userName, {direction:'top'});
+        m.on('click', ()=> window.location.href = `/Users/UserPosts?userId=${item.userId}`);
+      });
+    });
+
+</script>

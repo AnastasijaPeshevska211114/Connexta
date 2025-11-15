@@ -1,0 +1,187 @@
+﻿html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+}
+body {
+    margin-bottom: 60px;
+}
+
+form > button.icon-link, button.delete-post-btn {
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+}
+    form > button.icon-link > ion-icon, button.delete-post-btn > ion-icon {
+        margin-right: 8px;
+    }
+
+
+/*.animated-bg {
+    background: linear-gradient(-45deg, #1e3c72, #2a5298, #4b79a1, #283e51);
+    background-size: 400% 400%;
+    animation: gradientMove 12s ease infinite;
+    min-height: 100vh;
+}
+
+@keyframes gradientMove {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}*/
+
+
+
+
+
+
+
+
+/* Елегантен тенок italic + нежен glow */
+/*.brand-elegant {
+    font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, sans-serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(20px, 4vw, 32px);
+    letter-spacing: .06em;
+    color: rgba(255,255,255,.85);
+    text-shadow: 0 0 4px rgba(255,255,255,.35), 0 0 10px rgba(176,212,255,.35);
+    transition: color .25s ease, text-shadow .25s ease;
+}
+
+    .brand-elegant:hover {
+        color: #fff;
+        text-shadow: 0 0 6px rgba(255,255,255,.55), 0 0 16px rgba(176,212,255,.55);
+    }*/
+
+/* (Опционално) суптилно shimmer преку светлината */
+/*@keyframes brandShimmer {
+    0% {
+        background-position: 200% 0
+    }
+
+    100% {
+        background-position: -200% 0
+    }
+}
+
+.brand-elegant.shimmer {
+    background: linear-gradient(120deg,#ffffff 35%,#dfe6ee 50%,#ffffff 65%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: brandShimmer 3s ease-in-out infinite;
+    text-shadow: none;*/ /* shimmer сам по себе е доволен */
+/*}*/
+
+
+
+
+header {
+    background: #0f172a !important; /* темна сино-сива */
+    border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+}
+
+
+
+
+
+
+/* Додај го ова во твојот site.css или style.css */
+
+.animated-bg {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    position: relative;
+    min-height: 100vh;
+}
+
+    .animated-bg::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.05) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%), radial-gradient(circle at 40% 20%, rgba(255, 255, 255, 0.03) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* Алтернативна опција - потемна и посuptилна */
+.animated-bg-alt {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    position: relative;
+    min-height: 100vh;
+}
+
+    .animated-bg-alt::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: radial-gradient(ellipse at top left, rgba(120, 119, 198, 0.1), transparent 50%), radial-gradient(ellipse at bottom right, rgba(255, 105, 180, 0.1), transparent 50%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+/* Уште една опција - минималистичка со геометриски форми */
+.animated-bg-minimal {
+    background: linear-gradient(to bottom right, #4f46e5, #7c3aed, #db2777);
+    position: relative;
+    min-height: 100vh;
+}
+
+    .animated-bg-minimal::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%), linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%), linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%);
+        background-size: 60px 60px;
+        background-position: 0 0, 0 30px, 30px -30px, -30px 0px;
+        opacity: 0.3;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+/* Осигурај се дека content е над позадината */
+#wrapper {
+    position: relative;
+    z-index: 1;
+}

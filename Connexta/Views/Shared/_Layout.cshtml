@@ -1,0 +1,133 @@
+﻿@using Connexta.Data.Helpers.Constants
+@using Microsoft.AspNetCore.Identity
+@using Connexta.Data.Models
+@inject UserManager<User> UserManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Connexta</title>
+
+    <link href="~/images/favicon.png" rel="icon" type="image/png" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Connexta.styles.css" asp-append-version="true" />
+</head>
+
+<body class="animated-bg-minimal">
+
+    <div id="wrapper">
+
+        @if (User.Identity.IsAuthenticated)
+        {
+            if (User.IsInRole(AppRoles.Admin))
+            {
+                <partial name="Navigation/_TopBarAdmin" />
+            }
+            else if (User.IsInRole(AppRoles.User))
+            {
+                <partial name="Navigation/_TopBar" />
+                <partial name="Navigation/_SideBar" />
+            }
+        }
+
+        @RenderBody()
+    </div>
+
+    <!-- Base JS -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- Extra scripts -->
+    <script src="~/js/uikit.min.js"></script>
+    <script src="~/js/simplebar.js"></script>
+    <script src="~/js/script.js"></script>
+
+    <!-- Ion Icons -->
+    <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+    <!-- SignalR Script -->
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.js"></script>
+
+    <!-- NOTIFICATIONS SYSTEM -->
+    <script>
+
+        function updateNotificationBadge(count) {
+            const badge = document.getElementById("notificationsCount");
+            if (!badge) return;
+
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove("hidden");
+            } else {
+                badge.classList.add("hidden");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // 1) Load unread notifications count on page load
+            fetch('/Notifications/GetCount')
+                .then(r => r.json())
+                .then(count => updateNotificationBadge(count))
+                .catch(err => console.error("Error loading count", err));
+
+            // 2) Load notifications list on bell click
+            const notifBtn = document.getElementById('notificationsBtn');
+            const notifContainer = document.getElementById('notification-dropdown');
+
+            if (notifBtn && notifContainer) {
+                notifBtn.addEventListener('click', function () {
+                    fetch('/Notifications/GetNotifications')
+                        .then(r => r.text())
+                        .then(html => {
+                            notifContainer.innerHTML = html;
+                        })
+                        .catch(err => console.error("Error loading list", err));
+                });
+            }
+        });
+
+        // 3) SignalR - Real-time notifications
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/notificationHub")
+            .build();
+
+        connection.on("ReceiveNotification", function (count) {
+            updateNotificationBadge(count);
+        });
+
+        connection.start().catch(err => console.error("SignalR error:", err));
+
+        // 4) Mark notification as read
+        function setNotificationAsRead(notificationId) {
+            const notifContainer = document.getElementById('notification-dropdown');
+
+            fetch('/Notifications/SetNotificationAsRead', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'notificationId=' + encodeURIComponent(notificationId)
+            })
+                .then(r => r.text())
+                .then(html => {
+                    notifContainer.innerHTML = html;
+                    return fetch('/Notifications/GetCount');
+                })
+                .then(r => r.json())
+                .then(count => updateNotificationBadge(count))
+                .catch(err => console.error("Error reading notification:", err));
+        }
+
+        window.setNotificationAsRead = setNotificationAsRead;
+
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

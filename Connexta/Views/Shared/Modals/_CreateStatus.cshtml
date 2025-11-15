@@ -1,0 +1,162 @@
+﻿@model PostVM
+
+<div class="hidden lg:p-20" id="create-status" uk-modal="">
+    <div class="uk-modal-dialog tt relative overflow-hidden mx-auto bg-white shadow-xl rounded-lg md:w-[520px] w-full">
+        <div class="text-center py-4 border-b mb-0">
+            <h2 class="text-sm font-medium text-black">Create Status</h2>
+
+            <button type="button" class="button-icon absolute top-0 right-0 m-2.5 uk-modal-close">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                     stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <form asp-controller="Home" asp-action="CreatePost" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div class="space-y-5 mt-3 p-2">
+                <textarea class="w-full !text-black placeholder:!text-black !bg-white !border-transparent
+                                 focus:!border-transparent focus:!ring-transparent !font-normal !text-xl"
+                          asp-for="Content"
+                          rows="2"
+                          placeholder="What do you have in mind?"></textarea>
+                <span asp-validation-for="Content" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div class="px-4 mt-2 space-y-2">
+                <label class="block text-sm font-medium text-black">Email (optional)</label>
+                <input asp-for="ContactEmail"
+                       type="email"
+                       class="w-full rounded-md border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                       placeholder="name@example.com" />
+                <span asp-validation-for="ContactEmail" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div class="px-4 mt-2 space-y-2">
+                <label class="block text-sm font-medium text-black">Phone (optional)</label>
+                <input asp-for="ContactPhone"
+                       type="tel"
+                       class="w-full rounded-md border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                       placeholder="+389 70 123 456" />
+                <span asp-validation-for="ContactPhone" class="text-red-500 text-sm"></span>
+            </div>
+
+            <!-- Image upload -->
+            <div class="flex items-center gap-2 text-sm py-2 px-4 font-medium flex-wrap">
+                <input id="imageUpload" type="file" class="hidden" asp-for="Image" accept="image/png, image/jpeg" />
+                <div id="imagePreviewContainer" class="hidden w-full">
+                    <img id="imagePreview" src="#" class="w-full h-auto rounded" />
+                </div>
+                <button type="button" id="imageUploadBtn"
+                        class="flex items-center gap-1.5 bg-sky-50 text-sky-600 rounded-full py-1 px-2 border-2 border-sky-100">
+                    <ion-icon name="image" class="text-base"></ion-icon> Image
+                </button>
+            </div>
+
+            <!-- location -->
+            <div class="px-4 mt-2 space-y-2">
+                <label class="block text-sm font-medium text-black">Address (optional)</label>
+                <input asp-for="Address"
+                       class="w-full rounded-md border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                       placeholder="ул. Партизанска, Куманово" />
+                <span asp-validation-for="Address" class="text-red-500 text-sm"></span>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btnPickOnMap"
+                            class="inline-flex items-center gap-2 rounded-md border border-gray-200 px-3 py-1.5 text-sm">
+                        Pick on map
+                    </button>
+                    <small id="pickedInfo" class="text-gray-500"></small>
+                </div>
+
+                <div id="pickMapWrap" style="display:none;">
+                    <div id="pickMap" style="height:250px;border-radius:8px;overflow:hidden;"></div>
+                    <small class="text-gray-500">Click on the map to set the location.</small>
+                </div>
+
+                <!-- Hidden lat/lng -->
+                <input asp-for="Latitude" type="hidden" />
+                <input asp-for="Longitude" type="hidden" />
+            </div>
+
+            <div class="p-5 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="button bg-blue-500 text-white py-2 px-12 text-[14px]">Create</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // image preview
+    document.getElementById('imageUploadBtn').addEventListener('click', () => {
+      document.getElementById('imageUpload').click();
+    });
+    document.getElementById('imageUpload').addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      const imagePreview = document.getElementById('imagePreview');
+      const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+      if (file) {
+        const reader = new FileReader();
+        imagePreviewContainer.classList.remove('hidden');
+        reader.onload = (e) => { imagePreview.src = e.target.result; }
+        reader.readAsDataURL(file);
+      } else {
+        imagePreviewContainer.classList.add('hidden');
+      }
+    });
+
+    // location pick
+    (() => {
+      const btn = document.getElementById('btnPickOnMap');
+      const wrap = document.getElementById('pickMapWrap');
+      const info = document.getElementById('pickedInfo');
+      let map, marker;
+
+      btn?.addEventListener('click', () => {
+        wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+        if (!map) initMap();
+        setTimeout(() => map.invalidateSize(), 150); 
+      });
+
+      function initMap() {
+        map = L.map('pickMap').setView([42.135, 21.714], 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(pos => {
+            map.setView([pos.coords.latitude, pos.coords.longitude], 15);
+          });
+        }
+
+        map.on('click', async (e) => {
+          const lat = e.latlng.lat.toFixed(6);
+          const lng = e.latlng.lng.toFixed(6);
+          document.querySelector('input[name="Latitude"]').value = lat;
+          document.querySelector('input[name="Longitude"]').value = lng;
+
+          if (marker) marker.remove();
+          marker = L.marker([lat, lng]).addTo(map);
+          info.textContent = `📍 ${lat}, ${lng}`;
+
+          try {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (res.ok) {
+              const j = await res.json();
+              const display = j.display_name;
+              const addrInput = document.querySelector('input[name="Address"]');
+              if (display && addrInput && !addrInput.value) addrInput.value = display;
+            }
+          } catch { }
+        });
+      }
+    })();
+</script>
